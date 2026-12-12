@@ -39,14 +39,15 @@ export default async function handler(req,res){
  res.setHeader('X-Robots-Tag','noindex, nofollow');
  res.setHeader('Content-Type','text/html; charset=utf-8');
  res.setHeader('X-Content-Type-Options','nosniff');
- res.setHeader('Referrer-Policy','no-referrer');
+ res.setHeader('Referrer-Policy','same-origin');
  res.setHeader('X-Frame-Options','DENY');
  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; style-src-attr 'unsafe-inline'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
  const out=(status,body)=>res.status(status).send(body);
  if(!BASE||!KEY||ALLOWED.size!==3)return out(503,login(nonce,'Servicio temporalmente no disponible.'));
  const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
  try{
-  const host=String(req.headers.host||'').toLowerCase();
+  const forwarded=String(req.headers['x-forwarded-host']||'').toLowerCase();
+  const host=HOSTS.has(forwarded)?forwarded:String(req.headers.host||'').toLowerCase();
   const canonical='https://nucleo-vivo-psicometria.vercel.app';
   const origin=HOSTS.has(host)?'https://'+host:null;
   const query=new URL(req.url,canonical).searchParams;
@@ -62,7 +63,9 @@ export default async function handler(req,res){
    return res.redirect(303,PATH);
   }
   if(req.method==='POST'){
-   if(req.headers.origin!=='https://'+req.headers.host)return out(403,login(nonce,'Solicitud no autorizada.'));
+   const requestOrigin=req.headers.origin;
+   const site=req.headers['sec-fetch-site'];
+   if(!origin || (requestOrigin!==origin && !((!requestOrigin||requestOrigin==='null')&&site==='same-origin')) || (site && site!=='same-origin'))return out(403,login(nonce,'Solicitud no autorizada. Abre la dirección oficial y vuelve a intentar.'));
    let b=req.body;if(typeof b==='string'||Buffer.isBuffer(b))b=Object.fromEntries(new URLSearchParams(b.toString()));
    if(!b||typeof b!=='object')return out(400,login(nonce,'Solicitud inválida.'));
    if(b.action==='google'){
