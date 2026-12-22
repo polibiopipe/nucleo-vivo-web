@@ -33,7 +33,8 @@ function renderCart(){const items=lines();$('checkout').hidden=!items.length;$('
 function openCart(){if(!note&&!submitting)renderCart();if(!dialog.open)dialog.showModal();}
 function closeCart(){dialog.close();}
 $('filters').addEventListener('click',e=>{const btn=e.target.closest('[data-cat]');if(!btn)return;category=btn.dataset.cat;limit=24;filters();render();});
-document.querySelectorAll('[data-shop-category]').forEach(a=>a.addEventListener('click',()=>{category=a.dataset.shopCategory;$('search').value='';limit=24;filters();render();}));
+document.querySelectorAll('[data-shop-category]').forEach(a=>a.addEventListener('click',()=>{category=a.dataset.shopCategory;$('search').value='';$('sort').value='featured';limit=24;filters();render();}));
+document.querySelectorAll('[data-shop-product]').forEach(a=>a.addEventListener('click',()=>{category='Todos';$('search').value=a.dataset.shopProduct;$('sort').value='featured';limit=24;filters();render();}));
 $('search').addEventListener('input',()=>{limit=24;render();});$('sort').addEventListener('change',()=>{limit=24;render();});$('more').addEventListener('click',()=>{limit+=24;render();});
 $('products').addEventListener('change',e=>{if(e.target.matches('.variant'))updateCard(e.target);});
 $('products').addEventListener('click',e=>{const btn=e.target.closest('.add');if(btn)add(btn.dataset.id,1);});
